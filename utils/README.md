@@ -1,92 +1,92 @@
 # Shearwater Dive Chart Generator (`make_chart.py`)
 
-Скрипт генерирует статичный график погружения в разрешении Full HD (1920×1080) из CSV-файла **Shearwater Cloud** для использования в качестве заставки или наложения в видеоредакторе.
+Generates a static Full HD (1920×1080) dive profile chart from a **Shearwater Cloud** CSV export for use as a video intro or transparent overlay in video editors.
 
-## Возможности
-* Отрисовка кривой глубины с заливкой и сводкой параметров в заголовке (макс. глубина, время, мин. NDL, дыхательная смесь, температура воды).
-* Опциональное отображение кривой и шкалы **NDL** с настраиваемой граничной линией порога (можно отключить для Nitrox-погружений).
-* Опциональное отображение фоновой кривой **температуры воды** (`Water Temp`).
-* Экспорт на тёмном фоне или с прозрачным фоном (`--transparent`).
-* Гибкая настройка цветов, толщины линий, порогов и шрифтов через внешний YAML-конфиг.
+## Features
+* Renders the depth profile curve with gradient fill and a summary header (max depth, dive duration, min NDL, breathing gas, and water temperature).
+* Optional **NDL** curve and right axis with a configurable threshold line (can be disabled for Nitrox dives).
+* Optional muted background curve for **Water Temp**.
+* Supports dark background or transparent export (`--transparent`).
+* Customizable colors, line widths, thresholds, and font sizes via an external YAML config.
 
-## Установка зависимостей
-Требуется **Python 3.10+**:
-```cmd
+## Requirements
+Requires **Python 3.10+**:
+```bash
 pip install pandas matplotlib pyyaml
 ```
 
-## Использование
+## Usage
 
-Базовый запуск (по умолчанию ищет `chart_config.yaml` в папке со скриптом и сохраняет результат в `dive_intro.png`):
-```cmd
-python make_chart.py "путь_к_логу.csv"
+Basic run (looks for `chart_config.yaml` next to the script by default and saves the output to `dive_intro.png`):
+```bash
+python make_chart.py "path/to/dive.csv"
 ```
 
-### Параметры командной строки
+### Command-Line Arguments
 
-| Аргумент | Описание |
+| Argument | Description |
 | :--- | :--- |
-| `csv_file` | Путь к CSV-файлу, экспортированному из Shearwater Cloud *(обязательный)* |
-| `-o`, `--output` | Путь и имя выходного PNG-файла (по умолчанию: `dive_intro.png`) |
-| `-c`, `--config` | Путь к файлу конфигурации (по умолчанию: `chart_config.yaml` рядом со скриптом) |
-| `--ndl-limit` | Порог NDL в минутах для пунктирной линии (переопределяет конфиг; `0` — скрыть линию) |
-| `--no-ndl` | Отключить кривую и шкалу NDL (актуально для погружений на Nitrox) |
-| `--no-temp` | Отключить кривую и шкалу температуры воды |
-| `--transparent` | Сделать фон холста прозрачным для наложения поверх видео |
+| `csv_file` | Path to the CSV file exported from Shearwater Cloud *(required)* |
+| `-o`, `--output` | Output PNG file path (default: `dive_intro.png`) |
+| `-c`, `--config` | Path to YAML configuration file (default: `chart_config.yaml` next to the script) |
+| `--ndl-limit` | NDL threshold in minutes for the dashed warning line (overrides config; `0` to hide) |
+| `--no-ndl` | Hide the NDL curve and right axis (useful for Nitrox dives) |
+| `--no-temp` | Hide the water temperature curve and axis |
+| `--transparent` | Render with a transparent background for overlaying on video |
 
-### Примеры запуска
-```cmd
-# График для погружения на воздухе (с кривой NDL, порогом 5 мин и температурой)
+### Examples
+```bash
+# Air dive chart (with NDL curve, 5-min threshold, and temperature)
 python make_chart.py "dive_air.csv" -o intro_air.png
 
-# Переопределить граничную линию NDL на 10 минут
+# Override the NDL threshold line to 10 minutes
 python make_chart.py "dive_air.csv" --ndl-limit 10 -o intro_air_10m.png
 
-# График для погружения на Nitrox (без кривой NDL)
+# Nitrox dive chart (without NDL curve)
 python make_chart.py "dive_ean32.csv" --no-ndl -o intro_nitrox.png
 
-# На прозрачном фоне без графика температуры
+# Transparent background without temperature curve
 python make_chart.py "dive.csv" --transparent --no-temp -o overlay.png
 ```
 
-## Конфигурация (`chart_config.yaml`)
+## Configuration (`chart_config.yaml`)
 
-Скрипт требует обязательного наличия файла конфигурации; если файл не найден, выполнение прервётся с ошибкой `FileNotFoundError`.
+The configuration file is required; if missing, the script raises a `FileNotFoundError`.
 
 ```yaml
 thresholds:
-  ndl_limit_mins: 5      # Пороговая линия NDL в минутах (0 — отключить)
+  ndl_limit_mins: 5      # NDL threshold line in minutes (0 to disable)
 
 figure:
-  width_inches: 16       # Ширина в дюймах (16 * 120 dpi = 1920 px)
-  height_inches: 9       # Высота в дюймах (9 * 120 dpi = 1080 px)
-  dpi: 120               # Плотность пикселей
-  alpha_bg_opacity: 0.35 # Прозрачность подложки графика в режиме --transparent
+  width_inches: 16       # Width in inches (16 * 120 dpi = 1920 px)
+  height_inches: 9       # Height in inches (9 * 120 dpi = 1080 px)
+  dpi: 120               # Pixel density
+  alpha_bg_opacity: 0.35 # Plot area background opacity in --transparent mode
 
 colors:
-  fig_bg: "#12161f"      # Цвет фона всего изображения
-  ax_bg: "#181e2a"       # Цвет фона области графика
-  ax_bg_alpha: "#0d1117" # Цвет подложки области графика при --transparent
-  depth: "#00D4FF"       # Цвет кривой и шкалы глубины
-  ndl: "#B8333A"         # Цвет кривой и шкалы NDL
-  ndl_limit: "#B8333A"   # Цвет пороговой линии NDL
-  temp: "#5C7A6B"        # Приглушённый цвет кривой и шкалы температуры
-  text: "#E0E0E0"        # Цвет подписей оси времени
-  title: "#FFFFFF"       # Цвет заголовка
-  grid: "#2c3545"        # Цвет сетки
-  legend_edge: "#3a4559" # Цвет рамки легенды
+  fig_bg: "#12161f"      # Full image background color
+  ax_bg: "#181e2a"       # Plot area background color
+  ax_bg_alpha: "#0d1117" # Plot area background color when --transparent is enabled
+  depth: "#00D4FF"       # Depth curve and axis color
+  ndl: "#B8333A"         # NDL curve and axis color
+  ndl_limit: "#B8333A"   # NDL threshold line color
+  temp: "#5C7A6B"        # Muted water temperature curve and axis color
+  text: "#E0E0E0"        # Time axis text color
+  title: "#FFFFFF"       # Header title color
+  grid: "#2c3545"        # Grid line color
+  legend_edge: "#3a4559" # Legend border color
 
 lines:
-  depth_width: 3.5       # Толщина линии глубины
-  depth_fill_alpha: 0.20 # Прозрачность заливки под графиком глубины
-  ndl_width: 3.0         # Толщина линии NDL
-  ndl_limit_width: 1.5   # Толщина пороговой линии NDL
-  temp_width: 1.5        # Толщина фоновой линии температуры
-  grid_width: 0.8        # Толщина линий сетки
+  depth_width: 3.5       # Depth line width
+  depth_fill_alpha: 0.20 # Depth area fill opacity
+  ndl_width: 3.0         # NDL line width
+  ndl_limit_width: 1.5   # NDL threshold line width
+  temp_width: 1.5        # Background temperature line width
+  grid_width: 0.8        # Grid line width
 
 fonts:
-  title_size: 16         # Размер шрифта заголовка
-  axis_label_size: 15    # Размер названий осей
-  tick_size: 13          # Размер цифр на осях
-  legend_size: 13        # Размер текста в легенде
+  title_size: 16         # Header title font size
+  axis_label_size: 15    # Axis label font size
+  tick_size: 13          # Axis tick font size
+  legend_size: 13        # Legend font size
 ```
