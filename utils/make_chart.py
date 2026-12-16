@@ -19,7 +19,7 @@ class DiveData:
 def load_config(config_path: str) -> dict[str, Any]:
     path = Path(config_path)
     if not path.is_file():
-        raise FileNotFoundError(f"Файл конфигурации не найден: {path.resolve()}")
+        raise FileNotFoundError(f"Configuration file not found: {path.resolve()}")
     return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
@@ -56,7 +56,7 @@ def setup_figure(transparent: bool, cfg: dict[str, Any]) -> tuple[plt.Figure, pl
         fig.patch.set_facecolor(colors["fig_bg"])
         ax.set_facecolor(colors["ax_bg"])
 
-    ax.set_xlabel("Время погружения (мин)", color=colors["text"], fontsize=fonts["axis_label_size"])
+    ax.set_xlabel("Dive Time (min)", color=colors["text"], fontsize=fonts["axis_label_size"])
     ax.tick_params(axis="x", labelcolor=colors["text"], labelsize=fonts["tick_size"])
     ax.grid(True, color=colors["grid"], linestyle="--", linewidth=lines["grid_width"], zorder=1)
     return fig, ax
@@ -70,7 +70,7 @@ def plot_depth(ax: plt.Axes, data: DiveData, cfg: dict[str, Any]) -> plt.Line2D:
         data.depth,
         color=color,
         linewidth=lines_cfg["depth_width"],
-        label="Глубина (м)",
+        label="Depth (m)",
         zorder=3,
     )
     ax.fill_between(
@@ -78,7 +78,7 @@ def plot_depth(ax: plt.Axes, data: DiveData, cfg: dict[str, Any]) -> plt.Line2D:
     )
     ax.set_ylim(data.depth.max() * 1.15, 0)
     ax.set_xlim(0, data.time_mins.max())
-    style_y_axis(ax, "Глубина (м)", color, cfg["fonts"])
+    style_y_axis(ax, "Depth (m)", color, cfg["fonts"])
     return line
 
 
@@ -94,7 +94,7 @@ def plot_ndl(
         data.ndl,
         color=color,
         linewidth=cfg["lines"]["ndl_width"],
-        label="NDL (мин)",
+        label="NDL (min)",
         zorder=4,
     )
 
@@ -111,7 +111,7 @@ def plot_ndl(
         ax_ndl.text(
             x=data.time_mins.max() * 0.01,
             y=limit_mins + 1.5,
-            s=f"NDL {limit_str} мин",
+            s=f"NDL {limit_str} min",
             color=limit_color,
             fontsize=cfg["fonts"]["tick_size"] - 2,
             alpha=0.85,
@@ -119,7 +119,7 @@ def plot_ndl(
         )
 
     ax_ndl.set_ylim(0, 108)
-    style_y_axis(ax_ndl, "NDL (мин)", color, cfg["fonts"])
+    style_y_axis(ax_ndl, "NDL (min)", color, cfg["fonts"])
     return line
 
 
@@ -139,29 +139,29 @@ def plot_temp(
         linewidth=cfg["lines"]["temp_width"],
         linestyle="-",
         alpha=0.55,
-        label="Температура (°C)",
+        label="Temp (°C)",
         zorder=2,
     )
     t_min, t_max = data.temp.min(), data.temp.max()
     margin = max(2.0, (t_max - t_min) * 0.5)
     ax_temp.set_ylim(t_min - margin, t_max + margin)
-    style_y_axis(ax_temp, "Температура (°C)", color, cfg["fonts"])
+    style_y_axis(ax_temp, "Temp (°C)", color, cfg["fonts"])
     return line
 
 
 def build_title(data: DiveData, show_ndl: bool) -> str:
     parts = [
-        f"Макс. глубина: {data.depth.max():.1f} м",
-        f"Время: {int(data.time_mins.max())} мин",
+        f"Max Depth: {data.depth.max():.1f} m",
+        f"Time: {int(data.time_mins.max())} min",
     ]
     if show_ndl:
         valid_ndl = data.ndl[data.ndl > 0]
         min_ndl = int(valid_ndl.min()) if not valid_ndl.empty else 0
-        parts.append(f"Мин. NDL: {min_ndl} мин")
+        parts.append(f"Min NDL: {min_ndl} min")
 
     t_min, t_max = int(round(data.temp.min())), int(round(data.temp.max()))
     temp_str = f"{t_min}°C" if t_min == t_max else f"{t_min}–{t_max}°C"
-    parts.extend([f"Газ: {data.gas_label}", f"Вода: {temp_str}"])
+    parts.extend([f"Gas: {data.gas_label}", f"Water: {temp_str}"])
     return "  |  ".join(parts)
 
 
@@ -211,23 +211,23 @@ def generate_shearwater_chart(
     plt.tight_layout()
     plt.savefig(output_png, dpi=cfg["figure"]["dpi"], transparent=transparent)
     plt.close(fig)
-    print(f"Готово: {output_png}")
+    print(f"Done: {output_png}")
 
 
 def parse_args() -> argparse.Namespace:
     default_cfg = str(Path(__file__).with_name("chart_config.yaml"))
-    parser = argparse.ArgumentParser(description="Генератор графика погружения из CSV Shearwater")
-    parser.add_argument("csv_file", help="Путь к CSV-файлу")
-    parser.add_argument("-o", "--output", default="dive_intro.png", help="Имя выходного PNG")
-    parser.add_argument("-c", "--config", default=default_cfg, help="Путь к YAML-конфигу")
-    parser.add_argument("--transparent", action="store_true", help="Прозрачный фон")
-    parser.add_argument("--no-ndl", action="store_true", help="Скрыть график NDL")
-    parser.add_argument("--no-temp", action="store_true", help="Скрыть график температуры")
+    parser = argparse.ArgumentParser(description="Generate a dive profile chart from a Shearwater CSV")
+    parser.add_argument("csv_file", help="Path to the Shearwater CSV file")
+    parser.add_argument("-o", "--output", default="dive_intro.png", help="Output PNG path")
+    parser.add_argument("-c", "--config", default=default_cfg, help="Path to YAML config file")
+    parser.add_argument("--transparent", action="store_true", help="Enable transparent background")
+    parser.add_argument("--no-ndl", action="store_true", help="Hide NDL curve and axis")
+    parser.add_argument("--no-temp", action="store_true", help="Hide temperature curve and axis")
     parser.add_argument(
         "--ndl-limit",
         type=float,
         default=None,
-        help="Порог NDL в минутах (переопределяет значение из конфига; 0 — скрыть линию)",
+        help="NDL warning threshold in minutes (overrides config; 0 to hide)",
     )
     return parser.parse_args()
 
