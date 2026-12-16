@@ -1,0 +1,58 @@
+template_name: peregrine-tx
+width: 750
+height: 600
+background_color: "#3c3c3c"
+background_image: "templates/perdix.png"
+chroma_color: "#00FF00"  # bright green used where PNG is transparent
+
+default_label_font:
+  name: "Arial Bold"
+  size: 24
+  color: "#00BAEF"
+
+default_data_font:
+  name: "Arial Bold"
+  size: 56
+  color: "#FFFFFF"
+
+items:
+  # Верхняя строка: DEPTH и TIME
+  - type: data
+    field: depth
+    label: "DEPTH"
+    label_position: { x: 195, y: 205 }
+    data_position:  { x: 195, y: 235 }
+    precision: 1
+
+  - type: data
+    field: time
+    label: "TIME"
+    label_position: { x: 365, y: 205 }
+    data_position:  { x: 365, y: 235 }
+
+  # Нижняя строка: O2, NDL, TTS
+  - type: data
+    compute: "{fractionO2:02%}"
+    label: "O2"
+    label_font: { name: "Arial Bold", size: 22, color: "#00BAEF" }
+    font: { name: "Arial Bold", size: 48, color: "#FFFFFF" }
+    label_position: { x: 195, y: 330 }
+    data_position:  { x: 195, y: 358 }
+
+  - type: data
+    field: ndl
+    label: "NDL"
+    label_font: { name: "Arial Bold", size: 22, color: "#00BAEF" }
+    font: { name: "Arial Bold", size: 48, color: "#FFFFFF" }
+    label_position: { x: 345, y: 330 }
+    data_position:  { x: 345, y: 358 }
+    precision: 0
+
+  - type: data
+    field: tts
+    label: "TTS"
+    label_font: { name: "Arial Bold", size: 22, color: "#00BAEF" }
+    font: { name: "Arial Bold", size: 48, color: "#FFFFFF" }
+    label_position: { x: 435, y: 330 }
+    data_position:  { x: 435, y: 358 }
+    precision: 0
