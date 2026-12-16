@@ -1,3 +1,8 @@
+import locale
+if not hasattr(locale, 'nl_langinfo'):
+    locale.D_FMT = 0
+    locale.T_FMT = 1
+    locale.nl_langinfo = lambda x: '%Y-%m-%d' if x == 0 else '%H:%M:%S'
 import argparse
 from parser import parse_dive_log, DiveLogError, extract_dive_segment
 from template import load_template, TemplateError
