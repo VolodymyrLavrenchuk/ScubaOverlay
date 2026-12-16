@@ -1,0 +1,35 @@
+thresholds:
+  ndl_limit_mins: 5
+
+figure:
+  width_inches: 16
+  height_inches: 9
+  dpi: 120
+  alpha_bg_opacity: 0.35
+
+colors:
+  fig_bg: "#12161f"
+  ax_bg: "#181e2a"
+  ax_bg_alpha: "#0d1117"
+  depth: "#00D4FF"
+  ndl: "#B8333A"
+  ndl_limit: "#B8333A"
+  temp: "#5C7A6B"
+  text: "#E0E0E0"
+  title: "#FFFFFF"
+  grid: "#2c3545"
+  legend_edge: "#3a4559"
+
+lines:
+  depth_width: 3.5
+  depth_fill_alpha: 0.20
+  ndl_width: 3.0
+  ndl_limit_width: 1.5
+  temp_width: 1.5
+  grid_width: 0.8
+
+fonts:
+  title_size: 16
+  axis_label_size: 15
+  tick_size: 13
+  legend_size: 13
