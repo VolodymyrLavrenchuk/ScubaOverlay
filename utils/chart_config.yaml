@@ -1,35 +1,37 @@
 thresholds:
-  ndl_limit_mins: 5
+  ndl_limit_mins: 5      # NDL threshold line in minutes (0 to disable)
 
 figure:
-  width_inches: 16
-  height_inches: 9
-  dpi: 120
-  alpha_bg_opacity: 0.35
+  width_inches: 16       # Width in inches (16 * 120 dpi = 1920 px)
+  height_inches: 9       # Height in inches (9 * 120 dpi = 1080 px)
+  dpi: 120               # Pixel density
+  alpha_bg_opacity: 0.35 # Plot area background opacity in --transparent mode
 
 colors:
-  fig_bg: "#12161f"
-  ax_bg: "#181e2a"
-  ax_bg_alpha: "#0d1117"
-  depth: "#00D4FF"
-  ndl: "#B8333A"
-  ndl_limit: "#B8333A"
-  temp: "#5C7A6B"
-  text: "#E0E0E0"
-  title: "#FFFFFF"
-  grid: "#2c3545"
-  legend_edge: "#3a4559"
+  fig_bg: "#12161f"      # Full image background color
+  ax_bg: "#181e2a"       # Plot area background color
+  ax_bg_alpha: "#0d1117" # Plot area background color when --transparent is enabled
+  depth: "#00D4FF"       # Depth curve and axis color
+  max_depth_line: "#FFFFFF" # Max depth vertical reference line color
+  ndl: "#B8333A"         # NDL curve and axis color
+  ndl_limit: "#B8333A"   # NDL threshold line color
+  temp: "#5C7A6B"        # Muted water temperature curve and axis color
+  text: "#E0E0E0"        # Time axis text color
+  title: "#FFFFFF"       # Header title color
+  grid: "#2c3545"        # Grid line color
+  legend_edge: "#3a4559" # Legend border color
 
 lines:
-  depth_width: 3.5
-  depth_fill_alpha: 0.20
-  ndl_width: 3.0
-  ndl_limit_width: 1.5
-  temp_width: 1.5
-  grid_width: 0.8
+  depth_width: 3.5       # Depth line width
+  depth_fill_alpha: 0.20 # Depth area fill opacity
+  max_depth_width: 1.5   # Max depth vertical line width
+  ndl_width: 3.0         # NDL line width
+  ndl_limit_width: 1.5   # NDL threshold line width
+  temp_width: 1.5        # Background temperature line width
+  grid_width: 0.8        # Grid line width
 
 fonts:
-  title_size: 16
-  axis_label_size: 15
-  tick_size: 13
-  legend_size: 13
+  title_size: 16         # Header title font size
+  axis_label_size: 15    # Axis label font size
+  tick_size: 13          # Axis tick font size
+  legend_size: 13        # Legend font size

@@ -62,9 +62,13 @@ def setup_figure(transparent: bool, cfg: dict[str, Any]) -> tuple[plt.Figure, pl
     return fig, ax
 
 
-def plot_depth(ax: plt.Axes, data: DiveData, cfg: dict[str, Any]) -> plt.Line2D:
+def plot_depth(
+    ax: plt.Axes, data: DiveData, cfg: dict[str, Any], show_max_depth: bool
+) -> plt.Line2D:
     color = cfg["colors"]["depth"]
     lines_cfg = cfg["lines"]
+    max_d = data.depth.max()
+
     (line,) = ax.plot(
         data.time_mins,
         data.depth,
@@ -76,7 +80,34 @@ def plot_depth(ax: plt.Axes, data: DiveData, cfg: dict[str, Any]) -> plt.Line2D:
     ax.fill_between(
         data.time_mins, data.depth, 0, color=color, alpha=lines_cfg["depth_fill_alpha"], zorder=2
     )
-    ax.set_ylim(data.depth.max() * 1.15, 0)
+
+    if show_max_depth and max_d > 0:
+        max_idx = data.depth.idxmax()
+        max_t = float(data.time_mins.loc[max_idx])
+        max_color = cfg["colors"]["max_depth_line"]
+
+        ax.axvline(
+            x=max_t,
+            color=max_color,
+            linestyle="--",
+            linewidth=lines_cfg["max_depth_width"],
+            alpha=0.85,
+            zorder=4,
+        )
+        ax.text(
+            x=max_t + (data.time_mins.max() * 0.008),
+            y=max_d * 0.25,
+            s=f"Max {max_d:.1f} m",
+            color=max_color,
+            fontsize=cfg["fonts"]["tick_size"] - 2,
+            rotation=90,
+            verticalalignment="bottom",
+            horizontalalignment="left",
+            alpha=0.9,
+            zorder=5,
+        )
+
+    ax.set_ylim(max_d * 1.15, 0)
     ax.set_xlim(0, data.time_mins.max())
     style_y_axis(ax, "Depth (m)", color, cfg["fonts"])
     return line
@@ -172,6 +203,7 @@ def generate_shearwater_chart(
     transparent: bool = False,
     show_ndl: bool = True,
     show_temp: bool = True,
+    show_max_depth: bool = True,
     ndl_limit_override: float | None = None,
 ) -> None:
     cfg = load_config(config_path)
@@ -184,7 +216,7 @@ def generate_shearwater_chart(
         else float(cfg["thresholds"]["ndl_limit_mins"])
     )
 
-    lines = [plot_depth(ax1, data, cfg)]
+    lines = [plot_depth(ax1, data, cfg, show_max_depth=show_max_depth)]
     if show_ndl:
         lines.append(plot_ndl(ax1, data, cfg, limit_mins=limit_mins))
     if show_temp:
@@ -223,6 +255,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--transparent", action="store_true", help="Enable transparent background")
     parser.add_argument("--no-ndl", action="store_true", help="Hide NDL curve and axis")
     parser.add_argument("--no-temp", action="store_true", help="Hide temperature curve and axis")
+    parser.add_argument("--no-max-depth", action="store_true", help="Hide max depth horizontal line")
     parser.add_argument(
         "--ndl-limit",
         type=float,
@@ -241,5 +274,6 @@ if __name__ == "__main__":
         transparent=args.transparent,
         show_ndl=not args.no_ndl,
         show_temp=not args.no_temp,
+        show_max_depth=not args.no_max_depth,
         ndl_limit_override=args.ndl_limit,
     )
