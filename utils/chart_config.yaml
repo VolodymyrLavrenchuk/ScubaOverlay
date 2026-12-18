@@ -2,9 +2,9 @@ thresholds:
   ndl_limit_mins: 5      # NDL threshold line in minutes (0 to disable)
 
 figure:
-  width_inches: 16       # Width in inches (16 * 120 dpi = 1920 px)
-  height_inches: 9       # Height in inches (9 * 120 dpi = 1080 px)
-  dpi: 120               # Pixel density
+  width_inches: 16       # 16 * 240 dpi = 3840 px
+  height_inches: 9       # 9 * 240 dpi = 2160 px
+  dpi: 240               # 4K UHD pixel density
   alpha_bg_opacity: 0.35 # Plot area background opacity in --transparent mode
 
 colors:
